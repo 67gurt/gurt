@@ -32,7 +32,10 @@ case "$1" in
         export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg"
         export KWIN_COMPOSE=Q
         unset XDG_SESSION_TYPE
-        export QT_DEBUG_PLUGINS=1
+        echo "== kwin test =="
+        size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
+        env -u QT_QPA_PLATFORM timeout 10 /usr/bin/kwin_wayland.real --x11-display "$DISPLAY" --width "${size% *}" --height "${size#* }" --socket wayland-test 2>&1 | head -40
+        echo "== end kwin test =="
         sleep 2
         QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
         exec dbus-launch --exit-with-session startplasma-wayland --xwayland
