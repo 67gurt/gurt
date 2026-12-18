@@ -71,7 +71,7 @@ object Rootfs {
         ).use { tar ->
             var entry: TarArchiveEntry? = tar.nextEntry as TarArchiveEntry?
             while (entry != null) {
-                val rel = stripTop(entry.name)
+                val rel = clean(entry.name)
                 if (rel.isNotEmpty()) {
                     val path = base.resolve(rel).normalize()
                     if (!path.startsWith(base)) throw SecurityException(entry.name)
@@ -90,7 +90,7 @@ object Rootfs {
                         }
                         entry.isLink -> {
                             file.parentFile?.mkdirs()
-                            val src = base.resolve(stripTop(entry.linkName)).normalize()
+                            val src = base.resolve(clean(entry.linkName)).normalize()
                             if (!src.startsWith(base)) throw SecurityException(entry.linkName)
                             Files.deleteIfExists(path)
                             Files.copy(src, path)
@@ -112,9 +112,5 @@ object Rootfs {
         File(target, ".extracted").writeText("1")
     }
 
-    private fun stripTop(name: String): String {
-        val clean = name.removePrefix("./").trimEnd('/')
-        val i = clean.indexOf('/')
-        return if (i < 0) "" else clean.substring(i + 1)
-    }
+    private fun clean(name: String): String = name.removePrefix("./").trimEnd('/')
 }
