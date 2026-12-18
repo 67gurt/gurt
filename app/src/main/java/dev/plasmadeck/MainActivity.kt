@@ -11,10 +11,12 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.io.File
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
 class MainActivity : AppCompatActivity() {
@@ -47,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         bar = findViewById(R.id.bar)
         main = findViewById(R.id.main)
 
+        findViewById<View>(R.id.find_driver).setOnClickListener { findDriver() }
         findViewById<View>(R.id.import_driver).setOnClickListener { picker.launch(arrayOf("*/*")) }
         findViewById<View>(R.id.save_logs).setOnClickListener { saver.launch("plasmadeck-logs.txt") }
         findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
@@ -73,6 +76,49 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putBoolean("asked_battery", true).apply()
         runCatching { startActivity(Preflight.batteryRequest(this)) }
     }
+
+    private fun findDriver() {
+        Status.set("Searching for drivers")
+        Thread {
+            val model = Preflight.adrenoModel()
+            val result = runCatching { DriverSearch.find(model) }
+            runOnUiThread {
+                Status.set("")
+                val list = result.getOrNull()
+                when {
+                    list == null -> toast("Search failed: ${result.exceptionOrNull()?.message}")
+                    list.isEmpty() -> toast("No drivers found")
+                    else -> MaterialAlertDialogBuilder(this)
+                        .setTitle(if (model != null) "Turnip for Adreno $model" else "Turnip drivers")
+                        .setItems(list.map { "${it.name}  (${it.size / (1024 * 1024)} MB)" }.toTypedArray()) { _, i ->
+                            fetchDriver(list[i])
+                        }
+                        .show()
+                }
+            }
+        }.start()
+    }
+
+    private fun fetchDriver(c: Candidate) {
+        Thread {
+            val file = File(cacheDir, c.name)
+            val msg = try {
+                Rootfs.download(c.url, file) { Status.set("Downloading ${c.name}", it) }
+                DriverImport.importFile(this, file)
+            } catch (e: Exception) {
+                "Failed: ${e.message}"
+            } finally {
+                file.delete()
+            }
+            runOnUiThread {
+                Status.set("")
+                toast(msg)
+                refresh()
+            }
+        }.start()
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     private fun importDriver(uri: Uri) {
         Thread {

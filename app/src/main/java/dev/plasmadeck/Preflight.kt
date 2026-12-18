@@ -32,6 +32,8 @@ object Preflight {
         android.net.Uri.parse("package:${ctx.packageName}")
     )
 
+    fun adrenoModel(): Int? = glRenderer()?.let { Regex("\\d{3}").find(it)?.value?.toInt() }
+
     fun driversDir(ctx: Context) = File(ctx.filesDir, "drivers").apply { mkdirs() }
 
     fun run(ctx: Context): List<Check> = listOf(

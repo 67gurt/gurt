@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.File
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 object DriverImport {
@@ -11,31 +12,36 @@ object DriverImport {
     private const val LIB = "libvulkan_freedreno.so"
 
     fun import(ctx: Context, uri: Uri): String {
+        val input = ctx.contentResolver.openInputStream(uri) ?: return "Could not open file"
+        return input.use { importStream(ctx, displayName(ctx, uri), it) }
+    }
+
+    fun importFile(ctx: Context, file: File): String =
+        file.inputStream().use { importStream(ctx, file.name, it) }
+
+    private fun importStream(ctx: Context, name: String, input: InputStream): String {
         val dir = Preflight.driversDir(ctx)
-        val name = displayName(ctx, uri)
         val tmp = File(ctx.cacheDir, "driver.tmp")
         val staged = mutableListOf<Pair<String, File>>()
 
         try {
-            ctx.contentResolver.openInputStream(uri)?.use { input ->
-                if (name.endsWith(".zip", true)) {
-                    ZipInputStream(input).use { zip ->
-                        var e = zip.nextEntry
-                        while (e != null) {
-                            val base = e.name.substringAfterLast('/')
-                            if (!e.isDirectory && base.endsWith(".so")) {
-                                val f = File(ctx.cacheDir, "driver-$base")
-                                f.outputStream().use { zip.copyTo(it) }
-                                staged += base to f
-                            }
-                            e = zip.nextEntry
+            if (name.endsWith(".zip", true)) {
+                ZipInputStream(input).use { zip ->
+                    var e = zip.nextEntry
+                    while (e != null) {
+                        val base = e.name.substringAfterLast('/')
+                        if (!e.isDirectory && base.endsWith(".so")) {
+                            val f = File(ctx.cacheDir, "driver-$base")
+                            f.outputStream().use { zip.copyTo(it) }
+                            staged += base to f
                         }
+                        e = zip.nextEntry
                     }
-                } else {
-                    tmp.outputStream().use { input.copyTo(it) }
-                    staged += LIB to tmp
                 }
-            } ?: return "Could not open file"
+            } else {
+                tmp.outputStream().use { input.copyTo(it) }
+                staged += LIB to tmp
+            }
 
             if (staged.isEmpty()) return "No .so files found"
             for ((n, f) in staged) if (!isArm64Elf(f)) return "$n is not an arm64 library"
