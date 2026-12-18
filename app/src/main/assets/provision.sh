@@ -26,12 +26,22 @@ apt-get install -y --no-install-recommends aria2
 apt-get install -y --no-install-recommends --print-uris $PACKAGES |
     sed -n "s/^'\([^']*\)' \([^ ]*\) .*/\1\n  out=\2/p" > /tmp/uris
 
-(cd /var/cache/apt/archives && aria2c -q -x 4 -s 4 -j 16 --file-allocation=none -i /tmp/uris) || true
+(cd /var/cache/apt/archives && aria2c -q -x 1 -s 1 -j 16 --file-allocation=none -i /tmp/uris) || true
 
-apt-get install -y --no-install-recommends \
+attempt=1
+until apt-get install -y --no-install-recommends \
     -o Dpkg::Options::=--force-unsafe-io \
     -o Acquire::Languages=none \
     $PACKAGES
+do
+    if [ "$attempt" -ge 3 ]; then
+        exit 100
+    fi
+    attempt=$((attempt + 1))
+    echo "install failed, retrying with fresh downloads (attempt $attempt)"
+    apt-get clean
+    dpkg --configure -a || true
+done
 
 apt-get clean
 if [ "$DE" = mobile ] && [ ! -e /usr/bin/kwin_wayland.real ]; then
