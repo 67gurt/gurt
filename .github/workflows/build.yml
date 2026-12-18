@@ -13,13 +13,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-      - run: ls app/src/main/jniLibs/arm64-v8a/libproot.so app/src/main/jniLibs/arm64-v8a/libproot-loader.so
-      - run: gradle assembleDebug
+      - run: ci/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: plasmadeck-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: x11/plasmadeck/build/outputs/apk/debug/*.apk

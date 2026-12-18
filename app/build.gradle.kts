@@ -1,19 +1,17 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "dev.plasmadeck"
-    compileSdk = 35
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "dev.plasmadeck"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 28
         versionCode = 1
-        versionName = "0.1"
-        ndk { abiFilters += "arm64-v8a" }
+        versionName = "0.2"
 
         buildConfigField(
             "String", "ROOTFS_URL",
@@ -24,19 +22,14 @@ android {
 
     buildFeatures { buildConfig = true }
 
-    packaging {
-        jniLibs { useLegacyPackaging = true }
-    }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {
+    implementation(project(":lorie"))
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
 }

@@ -5,11 +5,19 @@ import java.io.File
 
 class Proot(private val ctx: Context) {
 
-    private val libDir = File(ctx.applicationInfo.nativeLibraryDir)
+    private val bin = File(ctx.filesDir, "bin")
     private val root = Rootfs.dir(ctx)
-    private val tmp = File(ctx.filesDir, "tmp").apply { mkdirs() }
+    val tmp = File(ctx.filesDir, "tmp")
 
     fun prepare() {
+        bin.mkdirs()
+        tmp.mkdirs()
+        for (name in listOf("proot", "proot-loader", "libtalloc.so.2")) {
+            val out = File(bin, name)
+            ctx.assets.open("proot/$name").use { src -> out.outputStream().use { src.copyTo(it) } }
+            out.setExecutable(true, true)
+        }
+
         File(root, "etc/resolv.conf").writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
         File(root, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
         File(root, "etc/apt/apt.conf.d/99proot").writeText("APT::Sandbox::User \"root\";\n")
@@ -23,7 +31,7 @@ class Proot(private val ctx: Context) {
 
     fun start(script: String, onLine: (String) -> Unit): Int {
         val cmd = listOf(
-            File(libDir, "libproot.so").path,
+            File(bin, "proot").path,
             "--link2symlink",
             "--kill-on-exit",
             "-0",
@@ -44,7 +52,8 @@ class Proot(private val ctx: Context) {
         )
         val pb = ProcessBuilder(cmd).redirectErrorStream(true)
         pb.environment().apply {
-            put("PROOT_LOADER", File(libDir, "libproot-loader.so").path)
+            put("LD_LIBRARY_PATH", bin.path)
+            put("PROOT_LOADER", File(bin, "proot-loader").path)
             put("PROOT_TMP_DIR", tmp.path)
         }
         val proc = pb.start()

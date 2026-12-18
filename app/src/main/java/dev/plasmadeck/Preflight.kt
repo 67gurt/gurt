@@ -50,8 +50,8 @@ object Preflight {
         Check("CPU", Level.FAIL, "arm64 required")
 
     private fun runtime(ctx: Context): Check {
-        val dir = File(ctx.applicationInfo.nativeLibraryDir)
-        val missing = listOf("libproot.so", "libproot-loader.so").filterNot { File(dir, it).exists() }
+        val have = ctx.assets.list("proot")?.toSet().orEmpty()
+        val missing = listOf("proot", "proot-loader", "libtalloc.so.2").filterNot { it in have }
         return if (missing.isEmpty())
             Check("proot", Level.OK, "bundled")
         else

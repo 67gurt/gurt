@@ -1,6 +1,5 @@
 package dev.plasmadeck
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -54,7 +53,6 @@ class MainActivity : Activity() {
         }
         setContentView(ScrollView(this).apply { addView(column) })
 
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
     }
 
     override fun onResume() {
@@ -115,9 +113,7 @@ class MainActivity : Activity() {
     private fun onMain() {
         if (Status.running) return
         if (Rootfs.provisioned(this)) {
-            Thread {
-                Proot(this).start("start-plasma.sh") { Status.set(it.take(80)) }
-            }.start()
+            Desktop.start(this)
         } else {
             startForegroundService(Intent(this, SetupService::class.java))
         }
