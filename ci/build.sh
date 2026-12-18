@@ -16,7 +16,8 @@ rm -f "$rootfs"
 if [ ! -d "$x11/.git" ]; then
     git clone https://github.com/termux/termux-x11 "$x11"
 fi
-git -C "$x11" checkout -q "$rev"
+git -C "$x11" checkout -q -f "$rev"
+python3 "$root/ci/patch-x11.py" "$x11"
 git -C "$x11" submodule update --init --recursive --jobs 8 --depth 1
 
 rm -rf "$x11/plasmadeck"
