@@ -10,8 +10,9 @@ android {
         applicationId = "dev.plasmadeck"
         minSdk = 29
         targetSdk = 28
-        versionCode = 1
-        versionName = "0.2"
+        val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = 10 + run
+        versionName = "0.3.$run"
 
         buildConfigField("String", "ROOTFS_URL", "\"${System.getenv("ROOTFS_URL") ?: ""}\"")
         buildConfigField("String", "ROOTFS_SHA256", "\"${System.getenv("ROOTFS_SHA256") ?: ""}\"")

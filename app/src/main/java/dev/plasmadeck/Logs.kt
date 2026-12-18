@@ -6,7 +6,7 @@ import java.io.OutputStream
 
 object Logs {
 
-    private val names = listOf("app.log", "provision.log", "x11.log")
+    private val names = listOf("app.log", "provision.log", "session.log", "x11.log")
 
     fun error(ctx: Context, e: Throwable) {
         File(ctx.filesDir, "app.log").appendText(e.stackTraceToString() + "\n")

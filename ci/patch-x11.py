@@ -63,6 +63,7 @@ OVERLAY = """
 
 
 def layout(text):
+    text = stub(text)
     i = text.rindex("</FrameLayout>")
     return text[:i].rstrip() + "\n" + OVERLAY + text[i + len("</FrameLayout>"):]
 
@@ -74,6 +75,16 @@ WIRING = """findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
 
 def activity(text):
     return text.replace("findViewById(R.id.exit_button).setOnClickListener((l) -> finish());", WIRING, 1)
+
+
+def stub(text):
+    text = text.replace('android:id="@+id/x11_image"', 'android:id="@+id/x11_image"\n                android:visibility="gone"', 1)
+    text = text.replace('android:text="@string/not_connected"', 'android:text="Starting desktop..."', 1)
+    row = """<LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">"""
+    return text.replace(row, row.replace('android:orientation', 'android:visibility="gone"\n                android:orientation'), 1)
 
 
 edit("res/xml/preferences.xml", defaults)
