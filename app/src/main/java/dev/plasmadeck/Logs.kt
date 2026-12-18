@@ -12,6 +12,13 @@ object Logs {
         File(ctx.filesDir, "app.log").appendText(e.stackTraceToString() + "\n")
     }
 
+    private fun logcat(): String = try {
+        val p = ProcessBuilder("logcat", "-d", "-v", "time", "-t", "1500").redirectErrorStream(true).start()
+        p.inputStream.bufferedReader().readText()
+    } catch (e: Exception) {
+        "(unavailable: ${e.message})\n"
+    }
+
     fun export(ctx: Context, out: OutputStream) {
         out.bufferedWriter().use { w ->
             for (name in names) {
@@ -20,6 +27,8 @@ object Logs {
                 w.write(if (f.exists()) f.readText() else "(none)\n")
                 w.write("\n")
             }
+            w.write("== logcat ==\n")
+            w.write(logcat())
         }
     }
 }
