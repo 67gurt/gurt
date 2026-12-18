@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,3 +21,8 @@ jobs:
         with:
           name: plasmadeck-debug
           path: x11/plasmadeck/build/outputs/apk/debug/*.apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag || true
+          gh release create nightly x11/plasmadeck/build/outputs/apk/debug/*.apk --prerelease --title nightly --notes "Debug build"
