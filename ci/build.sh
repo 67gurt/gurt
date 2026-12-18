@@ -5,7 +5,7 @@ rev=707567901d8412f68eacef384b918fcb609d7dc8
 root="$(cd "$(dirname "$0")/.." && pwd)"
 x11="$root/x11"
 
-"$root/ci/fetch-proot.sh"
+python3 "$root/ci/fetch-proot.py"
 
 export ROOTFS_URL=https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/dist-arm64v8/trixie/slim/oci/blobs/rootfs.tar.gz
 rootfs=$(mktemp)

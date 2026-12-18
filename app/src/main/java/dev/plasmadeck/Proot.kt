@@ -12,7 +12,7 @@ class Proot(private val ctx: Context) {
     fun prepare() {
         bin.mkdirs()
         tmp.mkdirs()
-        for (name in listOf("proot", "proot-loader", "libtalloc.so.2")) {
+        for (name in ctx.assets.list("proot").orEmpty()) {
             val out = File(bin, name)
             ctx.assets.open("proot/$name").use { src -> out.outputStream().use { src.copyTo(it) } }
             out.setExecutable(true, true)

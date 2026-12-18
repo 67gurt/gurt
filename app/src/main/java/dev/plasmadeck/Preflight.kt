@@ -56,7 +56,7 @@ object Preflight {
 
     private fun runtime(ctx: Context): Check {
         val have = ctx.assets.list("proot")?.toSet().orEmpty()
-        val missing = listOf("proot", "proot-loader", "libtalloc.so.2").filterNot { it in have }
+        val missing = listOf("proot", "proot-loader").filterNot { it in have }
         return if (missing.isEmpty())
             Check("proot", Level.OK, "bundled")
         else
