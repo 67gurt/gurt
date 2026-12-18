@@ -15,6 +15,7 @@ object Desktop {
             try {
                 run(activity)
             } catch (e: Exception) {
+                Logs.error(activity, e)
                 Status.set("Failed: ${e.message}")
             } finally {
                 server?.destroy()

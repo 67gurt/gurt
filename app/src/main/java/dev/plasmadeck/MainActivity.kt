@@ -31,6 +31,10 @@ class MainActivity : AppCompatActivity() {
         if (uri != null) importDriver(uri)
     }
 
+    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) contentResolver.openOutputStream(uri)?.let { Logs.export(this, it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
@@ -44,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         main = findViewById(R.id.main)
 
         findViewById<View>(R.id.import_driver).setOnClickListener { picker.launch(arrayOf("*/*")) }
+        findViewById<View>(R.id.save_logs).setOnClickListener { saver.launch("plasmadeck-logs.txt") }
         findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
         main.setOnClickListener { onMain() }
 

@@ -71,6 +71,7 @@ class SetupService : Service() {
 
             Status.set("Ready")
         } catch (e: Exception) {
+            Logs.error(this, e)
             Status.set("Failed: ${e.message}")
         } finally {
             Status.running = false
