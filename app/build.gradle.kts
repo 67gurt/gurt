@@ -13,11 +13,8 @@ android {
         versionCode = 1
         versionName = "0.2"
 
-        buildConfigField(
-            "String", "ROOTFS_URL",
-            "\"https://github.com/termux/proot-distro/releases/download/v4.30.1/debian-trixie-aarch64-pd-v4.30.1.tar.xz\""
-        )
-        buildConfigField("String", "ROOTFS_SHA256", "\"\"")
+        buildConfigField("String", "ROOTFS_URL", "\"${System.getenv("ROOTFS_URL") ?: ""}\"")
+        buildConfigField("String", "ROOTFS_SHA256", "\"${System.getenv("ROOTFS_SHA256") ?: ""}\"")
     }
 
     buildFeatures { buildConfig = true }

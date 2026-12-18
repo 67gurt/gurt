@@ -7,6 +7,13 @@ x11="$root/x11"
 
 "$root/ci/fetch-proot.sh"
 
+asset=$(curl -fsSL "https://api.github.com/repos/termux/proot-distro/releases?per_page=20" |
+    jq -r '[.[].assets[] | select(.name | test("^debian-trixie-aarch64-pd-.*\\.tar\\.xz$"))][0] | "\(.browser_download_url) \(.digest // "")"')
+export ROOTFS_URL="${asset%% *}"
+export ROOTFS_SHA256="${asset#* }"
+ROOTFS_SHA256="${ROOTFS_SHA256#sha256:}"
+case "$ROOTFS_URL" in https://*) ;; *) echo "rootfs release not found" >&2; exit 1 ;; esac
+
 if [ ! -d "$x11/.git" ]; then
     git clone https://github.com/termux/termux-x11 "$x11"
 fi
