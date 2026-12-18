@@ -4,10 +4,10 @@ export DEBIAN_FRONTEND=noninteractive
 DE="$1"
 
 COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils
-    firefox-esr mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools fonts-noto-core"
+    mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools fonts-noto-core"
 
 DESKTOP="plasma-desktop kwin-x11 plasma-workspace plasma-workspace-wallpapers breeze breeze-icon-theme
-    systemsettings plasma-nm kscreen konsole dolphin kate ark gwenview"
+    systemsettings plasma-nm kscreen konsole dolphin"
 
 if [ "$DE" = mobile ]; then
     apt-get update
@@ -26,7 +26,7 @@ apt-get install -y --no-install-recommends aria2
 apt-get install -y --no-install-recommends --print-uris $PACKAGES |
     sed -n "s/^'\([^']*\)' \([^ ]*\) .*/\1\n  out=\2/p" > /tmp/uris
 
-(cd /var/cache/apt/archives && aria2c -q -x 1 -s 1 -j 16 --file-allocation=none -i /tmp/uris) || true
+(cd /var/cache/apt/archives && aria2c -q -x 1 -s 1 -j 32 --file-allocation=none -i /tmp/uris) || true
 
 attempt=1
 until apt-get install -y --no-install-recommends \
