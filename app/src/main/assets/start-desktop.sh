@@ -34,7 +34,11 @@ case "$1" in
         unset XDG_SESSION_TYPE
         echo "== kwin test =="
         size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
-        env -u QT_QPA_PLATFORM timeout 10 /usr/bin/kwin_wayland.real --x11-display "$DISPLAY" --width "${size% *}" --height "${size#* }" --socket wayland-test 2>&1 | head -40
+        for f in $(ls /usr/lib/aarch64-linux-gnu/qt6/plugins/platforms/ | grep -i kwin); do
+            echo "plugin file: $f"
+            ldd -r "/usr/lib/aarch64-linux-gnu/qt6/plugins/platforms/$f" 2>&1 | grep -iE "not found|undefined" | head -8
+        done
+        env -u QT_QPA_PLATFORM QT_DEBUG_PLUGINS=1 timeout 10 /usr/bin/kwin_wayland.real --x11-display "$DISPLAY" --width "${size% *}" --height "${size#* }" --socket wayland-test 2>&1 | grep -iE "kwinqpa|kwin|cannot|undefined|error|failed" | head -30
         echo "== end kwin test =="
         sleep 2
         QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
