@@ -32,13 +32,7 @@ case "$1" in
         export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg"
         export KWIN_COMPOSE=Q
         unset XDG_SESSION_TYPE
-        echo "== qpa plugin check =="
-        for f in /usr/lib/aarch64-linux-gnu/qt6/plugins/platforms/libqwayland-org.kde.kwin.qpa.so /usr/bin/kwin_wayland.real; do
-            echo "$f"
-            ldd "$f" 2>&1 | grep -i "not found"
-        done
-        QT_DEBUG_PLUGINS=1 QT_QPA_PLATFORM=wayland-org.kde.kwin.qpa /usr/bin/true 2>&1 | grep -iE "kwin.qpa|cannot|error|undefined" | head -8
-        echo "== end check =="
+        export QT_DEBUG_PLUGINS=1
         sleep 2
         QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
         exec dbus-launch --exit-with-session startplasma-wayland --xwayland

@@ -44,17 +44,19 @@ do
 done
 
 apt-get clean
-if [ "$DE" = mobile ] && [ ! -e /usr/bin/kwin_wayland.real ]; then
-    dpkg-divert --local --rename --divert /usr/bin/kwin_wayland.real --add /usr/bin/kwin_wayland
+if [ "$DE" = mobile ]; then
+    [ -e /usr/bin/kwin_wayland.real ] ||
+        dpkg-divert --local --rename --divert /usr/bin/kwin_wayland.real --add /usr/bin/kwin_wayland
     cat > /usr/bin/kwin_wayland <<'SHIM'
 #!/bin/sh
 size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
 if [ -n "$size" ]; then
     set -- "$@" --width "${size% *}" --height "${size#* }"
 fi
+unset QT_QPA_PLATFORM
 exec /usr/bin/kwin_wayland.real "$@"
 SHIM
     chmod 755 /usr/bin/kwin_wayland
 fi
 
-touch "/root/.provisioned-$DE-3"
+touch "/root/.provisioned-$DE-4"
