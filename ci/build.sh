@@ -7,7 +7,7 @@ x11="$root/x11"
 
 python3 "$root/ci/fetch-proot.py"
 
-export ROOTFS_URL=https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/dist-arm64v8/trixie/slim/oci/blobs/rootfs.tar.gz
+export ROOTFS_URL=https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/c6456e3451089a15330de6fa33c75d47fa1ef247/trixie/slim/oci/blobs/rootfs.tar.gz
 rootfs=$(mktemp)
 curl -fsSL "$ROOTFS_URL" -o "$rootfs"
 export ROOTFS_SHA256=$(sha256sum "$rootfs" | cut -d' ' -f1)
