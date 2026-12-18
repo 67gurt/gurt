@@ -15,7 +15,7 @@ if [ "$DE" = mobile ]; then
         echo "plasma-mobile is not available in this Debian release"
         exit 1
     fi
-    DESKTOP="$DESKTOP plasma-mobile"
+    DESKTOP="$DESKTOP plasma-mobile kwin-wayland xwayland x11-utils qml6-module-org-kde-kirigamiaddons-formcard"
 fi
 
 PACKAGES="$COMMON $DESKTOP"
@@ -34,4 +34,17 @@ apt-get install -y --no-install-recommends \
     $PACKAGES
 
 apt-get clean
-touch "/root/.provisioned-$DE-2"
+if [ "$DE" = mobile ] && [ ! -e /usr/bin/kwin_wayland.real ]; then
+    dpkg-divert --local --rename --divert /usr/bin/kwin_wayland.real --add /usr/bin/kwin_wayland
+    cat > /usr/bin/kwin_wayland <<'SHIM'
+#!/bin/sh
+size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
+if [ -n "$size" ]; then
+    set -- "$@" --width "${size% *}" --height "${size#* }"
+fi
+exec /usr/bin/kwin_wayland.real "$@"
+SHIM
+    chmod 755 /usr/bin/kwin_wayland
+fi
+
+touch "/root/.provisioned-$DE-3"

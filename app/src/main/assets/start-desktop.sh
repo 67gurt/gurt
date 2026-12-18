@@ -22,9 +22,19 @@ chmod 700 "$XDG_RUNTIME_DIR"
 
 case "$1" in
     mobile)
+        export QT_QPA_PLATFORM=wayland
+        export QT_QPA_PLATFORMTHEME=KDE
+        export QT_QUICK_CONTROLS_STYLE=org.kde.breeze
         export QT_QUICK_CONTROLS_MOBILE=true
-        export PLASMA_PLATFORM=phone:handheld
-        exec dbus-launch --exit-with-session startplasma-x11
+        export QT_ENABLE_GLYPH_CACHE_WORKAROUND=1
+        export PLASMA_PLATFORM=phone:handset
+        export PLASMA_DEFAULT_SHELL=org.kde.plasma.mobileshell
+        export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg"
+        export KWIN_COMPOSE=Q
+        unset XDG_SESSION_TYPE
+        sleep 2
+        QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
+        exec dbus-launch --exit-with-session startplasma-wayland --xwayland
         ;;
     *)
         exec dbus-launch --exit-with-session startplasma-x11

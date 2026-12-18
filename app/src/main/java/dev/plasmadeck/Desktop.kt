@@ -33,6 +33,8 @@ object Desktop {
         val socket = File(proot.tmp, ".X11-unix/X0")
         socket.delete()
 
+        applyDisplayPrefs(activity, Desktops.current(activity))
+
         Status.set("Starting display")
         server = launchServer(activity, proot.tmp)
 
@@ -55,6 +57,17 @@ object Desktop {
             Status.set(line.take(80))
         }
         Status.set("Session ended")
+    }
+
+    private fun applyDisplayPrefs(activity: Activity, de: String) {
+        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(activity).edit()
+        if (de == "mobile") {
+            prefs.putString("forceOrientation", "portrait")
+            prefs.putString("touchMode", "3")
+        } else {
+            prefs.putString("forceOrientation", "landscape")
+        }
+        prefs.apply()
     }
 
     private fun launchServer(activity: Activity, tmp: File): Process {
