@@ -19,7 +19,9 @@ object Rootfs {
 
     fun extracted(ctx: Context) = File(dir(ctx), ".extracted").exists()
 
-    fun provisioned(ctx: Context) = File(dir(ctx), "root/.provisioned").exists()
+    fun provisioned(ctx: Context, de: String) =
+        File(dir(ctx), "root/.provisioned-$de").exists() ||
+            (de == "kde" && File(dir(ctx), "root/.provisioned").exists())
 
     fun download(url: String, dest: File, onProgress: (Int) -> Unit) {
         val conn = URL(url).openConnection() as HttpURLConnection

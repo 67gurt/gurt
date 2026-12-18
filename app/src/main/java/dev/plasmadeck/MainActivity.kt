@@ -15,6 +15,7 @@ import java.io.File
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -54,6 +55,15 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.save_logs).setOnClickListener { saver.launch("plasmadeck-logs.txt") }
         findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
         main.setOnClickListener { onMain() }
+
+        val group = findViewById<MaterialButtonToggleGroup>(R.id.desktop_group)
+        group.check(if (Desktops.current(this) == "gnome") R.id.pick_gnome else R.id.pick_kde)
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) {
+                Desktops.select(this, if (id == R.id.pick_gnome) "gnome" else "kde")
+                render()
+            }
+        }
 
         askBatteryExemption()
     }
@@ -171,7 +181,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onMain() {
         if (Status.running) return
-        if (Rootfs.provisioned(this)) {
+        if (Rootfs.provisioned(this, Desktops.current(this))) {
             Desktop.start(this)
         } else {
             startForegroundService(Intent(this, SetupService::class.java))
@@ -179,7 +189,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        val ready = Rootfs.provisioned(this)
+        val de = Desktops.current(this)
+        val ready = Rootfs.provisioned(this, de)
         card.visibility = if (Status.running || Status.text.isNotEmpty()) View.VISIBLE else View.GONE
         status.text = Status.text
         if (Status.percent < 0) {
@@ -192,7 +203,7 @@ class MainActivity : AppCompatActivity() {
         main.text = when {
             blocked -> "Fix the failed checks"
             ready -> "Start desktop"
-            else -> "Install"
+            else -> "Install ${Desktops.label(de)}"
         }
     }
 }

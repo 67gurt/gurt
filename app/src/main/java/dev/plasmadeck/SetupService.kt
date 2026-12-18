@@ -58,11 +58,12 @@ class SetupService : Service() {
             val proot = Proot(this)
             proot.prepare()
 
-            if (!Rootfs.provisioned(this)) {
-                Status.set("Installing Plasma")
+            val de = Desktops.current(this)
+            if (!Rootfs.provisioned(this, de)) {
+                Status.set("Installing ${Desktops.label(de)}")
                 val log = File(filesDir, "provision.log")
                 log.delete()
-                val code = proot.start("provision.sh") { line ->
+                val code = proot.start("provision.sh", listOf(de)) { line ->
                     log.appendText(line + "\n")
                     Status.set(line.take(80))
                 }

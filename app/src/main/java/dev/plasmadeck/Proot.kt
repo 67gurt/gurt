@@ -22,14 +22,14 @@ class Proot(private val ctx: Context) {
         File(root, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
         File(root, "etc/apt/apt.conf.d/99proot").writeText("APT::Sandbox::User \"root\";\n")
         File(root, "root").mkdirs()
-        for (name in listOf("provision.sh", "start-plasma.sh")) {
+        for (name in listOf("provision.sh", "start-desktop.sh")) {
             val out = File(root, "root/$name")
             ctx.assets.open(name).use { src -> out.outputStream().use { src.copyTo(it) } }
             out.setExecutable(true, true)
         }
     }
 
-    fun start(script: String, onLine: (String) -> Unit): Int {
+    fun start(script: String, args: List<String>, onLine: (String) -> Unit): Int {
         val cmd = listOf(
             File(bin, "proot").path,
             "--link2symlink",
@@ -49,7 +49,7 @@ class Proot(private val ctx: Context) {
             "LANG=C.UTF-8",
             "TMPDIR=/tmp",
             "/bin/sh", "/root/$script"
-        )
+        ) + args
         val pb = ProcessBuilder(cmd).redirectErrorStream(true)
         pb.environment().apply {
             put("LD_LIBRARY_PATH", bin.path)

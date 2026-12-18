@@ -46,10 +46,11 @@ object Desktop {
         }
         if (!socket.exists()) error("X server did not start, see x11.log")
 
-        Status.set("Starting Plasma")
+        val de = Desktops.current(activity)
+        Status.set("Starting ${Desktops.label(de)}")
         val log = File(activity.filesDir, "session.log")
         log.delete()
-        proot.start("start-plasma.sh") { line ->
+        proot.start("start-desktop.sh", listOf(de)) { line ->
             log.appendText(line + "\n")
             Status.set(line.take(80))
         }

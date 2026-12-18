@@ -20,4 +20,13 @@ chmod 700 "$XDG_RUNTIME_DIR"
     done
 ) &
 
-exec dbus-launch --exit-with-session startplasma-x11
+case "$1" in
+    gnome)
+        export XDG_CURRENT_DESKTOP=GNOME
+        export GNOME_SHELL_SESSION_MODE=ubuntu
+        exec dbus-launch --exit-with-session gnome-session
+        ;;
+    *)
+        exec dbus-launch --exit-with-session startplasma-x11
+        ;;
+esac

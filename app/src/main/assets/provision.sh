@@ -1,11 +1,18 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
-PACKAGES="ca-certificates plasma-desktop kwin-x11 plasma-workspace breeze
-    dbus-x11 xdg-utils xkb-data x11-xkb-utils
-    konsole dolphin firefox-esr
-    mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools
-    fonts-noto-core"
+DE="$1"
+
+COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils
+    firefox-esr mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools fonts-noto-core"
+
+case "$DE" in
+    kde) DESKTOP="plasma-desktop kwin-x11 plasma-workspace breeze konsole dolphin" ;;
+    gnome) DESKTOP="gnome-session gnome-shell mutter gnome-terminal nautilus adwaita-icon-theme" ;;
+    *) echo "unknown desktop: $DE"; exit 1 ;;
+esac
+
+PACKAGES="$COMMON $DESKTOP"
 
 apt-get update
 apt-get install -y --no-install-recommends aria2
@@ -21,4 +28,4 @@ apt-get install -y --no-install-recommends \
     $PACKAGES
 
 apt-get clean
-touch /root/.provisioned
+touch "/root/.provisioned-$DE"
