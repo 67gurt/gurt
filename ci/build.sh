@@ -7,8 +7,11 @@ x11="$root/x11"
 
 "$root/ci/fetch-proot.sh"
 
-export ROOTFS_URL=https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/dist-arm64v8/trixie/slim/rootfs.tar.xz
-export ROOTFS_SHA256=$(curl -fsSL "$ROOTFS_URL" | sha256sum | cut -d' ' -f1)
+export ROOTFS_URL=https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/dist-arm64v8/trixie/slim/oci/blobs/rootfs.tar.gz
+rootfs=$(mktemp)
+curl -fsSL "$ROOTFS_URL" -o "$rootfs"
+export ROOTFS_SHA256=$(sha256sum "$rootfs" | cut -d' ' -f1)
+rm -f "$rootfs"
 
 if [ ! -d "$x11/.git" ]; then
     git clone https://github.com/termux/termux-x11 "$x11"

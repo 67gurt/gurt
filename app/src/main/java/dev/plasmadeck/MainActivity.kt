@@ -1,58 +1,53 @@
 package dev.plasmadeck
 
-import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.Button
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.View
 import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.progressindicator.LinearProgressIndicator
 
-class MainActivity : Activity() {
-
-    private val pickDriver = 1
+class MainActivity : AppCompatActivity() {
 
     private lateinit var list: LinearLayout
-    private lateinit var label: TextView
-    private lateinit var bar: ProgressBar
-    private lateinit var main: Button
+    private lateinit var summary: TextView
+    private lateinit var status: TextView
+    private lateinit var card: View
+    private lateinit var bar: LinearProgressIndicator
+    private lateinit var main: MaterialButton
     private var blocked = true
 
+    private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importDriver(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        label = TextView(this).apply { textSize = 15f; gravity = Gravity.CENTER; setPadding(0, 24, 0, 8) }
-        bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        main = Button(this).apply { setOnClickListener { onMain() } }
+        list = findViewById(R.id.checks)
+        summary = findViewById(R.id.summary)
+        status = findViewById(R.id.status)
+        card = findViewById(R.id.progress_card)
+        bar = findViewById(R.id.bar)
+        main = findViewById(R.id.main)
 
-        val driver = Button(this).apply {
-            text = "Import GPU driver"
-            setOnClickListener {
-                startActivityForResult(
-                    Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
-                    pickDriver
-                )
-            }
-        }
-        val recheck = Button(this).apply { text = "Check again"; setOnClickListener { refresh() } }
+        findViewById<View>(R.id.import_driver).setOnClickListener { picker.launch(arrayOf("*/*")) }
+        findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
+        main.setOnClickListener { onMain() }
 
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
-            addView(list)
-            addView(label)
-            addView(bar)
-            addView(driver)
-            addView(recheck)
-            addView(main)
-        }
-        setContentView(ScrollView(this).apply { addView(column) })
-
+        askBatteryExemption()
     }
 
     override fun onResume() {
@@ -66,17 +61,22 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == pickDriver && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            Thread {
-                val msg = try { DriverImport.import(this, uri) } catch (e: Exception) { "Failed: ${e.message}" }
-                runOnUiThread {
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-                    refresh()
-                }
-            }.start()
-        }
+    private fun askBatteryExemption() {
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        val pm = getSystemService(PowerManager::class.java)
+        if (pm.isIgnoringBatteryOptimizations(packageName) || prefs.getBoolean("asked_battery", false)) return
+        prefs.edit().putBoolean("asked_battery", true).apply()
+        runCatching { startActivity(Preflight.batteryRequest(this)) }
+    }
+
+    private fun importDriver(uri: Uri) {
+        Thread {
+            val msg = try { DriverImport.import(this, uri) } catch (e: Exception) { "Failed: ${e.message}" }
+            runOnUiThread {
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                refresh()
+            }
+        }.start()
     }
 
     private fun refresh() {
@@ -91,22 +91,30 @@ class MainActivity : Activity() {
     }
 
     private fun showChecks(checks: List<Check>) {
+        val failed = checks.count { it.level == Level.FAIL }
+        val warned = checks.count { it.level == Level.WARN }
+        summary.text = when {
+            failed > 0 -> "$failed to fix before installing"
+            warned > 0 -> "Ready, $warned suggestion${if (warned > 1) "s" else ""}"
+            else -> "Ready"
+        }
+
         list.removeAllViews()
         for (c in checks) {
             val color = when (c.level) {
-                Level.OK -> Color.rgb(60, 160, 80)
-                Level.WARN -> Color.rgb(210, 150, 20)
-                Level.FAIL -> Color.rgb(210, 60, 60)
+                Level.OK -> Color.rgb(46, 125, 50)
+                Level.WARN -> Color.rgb(249, 168, 37)
+                Level.FAIL -> Color.rgb(198, 40, 40)
             }
-            list.addView(TextView(this).apply {
-                text = "${c.level}  ${c.name}: ${c.detail}"
-                setTextColor(color)
-                textSize = 14f
-                setPadding(0, 12, 0, 12)
-                c.fix?.let { intent ->
-                    setOnClickListener { runCatching { startActivity(intent) } }
-                }
-            })
+            val row = layoutInflater.inflate(R.layout.item_check, list, false)
+            row.findViewById<TextView>(R.id.name).text = c.name
+            row.findViewById<TextView>(R.id.detail).text = c.detail
+            row.findViewById<View>(R.id.dot).backgroundTintList = ColorStateList.valueOf(color)
+            c.fix?.let { intent ->
+                row.findViewById<View>(R.id.fix).visibility = View.VISIBLE
+                row.setOnClickListener { runCatching { startActivity(intent) } }
+            }
+            list.addView(row)
         }
     }
 
@@ -121,9 +129,14 @@ class MainActivity : Activity() {
 
     private fun render() {
         val ready = Rootfs.provisioned(this)
-        label.text = Status.text
-        bar.isIndeterminate = Status.running && Status.percent < 0
-        bar.progress = maxOf(Status.percent, 0)
+        card.visibility = if (Status.running || Status.text.isNotEmpty()) View.VISIBLE else View.GONE
+        status.text = Status.text
+        if (Status.percent < 0) {
+            bar.isIndeterminate = Status.running
+        } else {
+            bar.isIndeterminate = false
+            bar.setProgressCompat(Status.percent, true)
+        }
         main.isEnabled = !Status.running && !blocked
         main.text = when {
             blocked -> "Fix the failed checks"

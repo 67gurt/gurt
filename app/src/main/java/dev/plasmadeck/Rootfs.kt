@@ -3,6 +3,7 @@ package dev.plasmadeck
 import android.content.Context
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 import java.io.BufferedInputStream
 import java.io.File
@@ -66,9 +67,7 @@ object Rootfs {
         target.mkdirs()
         val base = target.toPath().toAbsolutePath().normalize()
         var count = 0
-        TarArchiveInputStream(
-            XZCompressorInputStream(BufferedInputStream(archive.inputStream(), 1 shl 16))
-        ).use { tar ->
+        TarArchiveInputStream(decompress(archive)).use { tar ->
             var entry: TarArchiveEntry? = tar.nextEntry as TarArchiveEntry?
             while (entry != null) {
                 val rel = clean(entry.name)
@@ -110,6 +109,14 @@ object Rootfs {
             }
         }
         File(target, ".extracted").writeText("1")
+    }
+
+    private fun decompress(archive: File): java.io.InputStream {
+        val raw = BufferedInputStream(archive.inputStream(), 1 shl 16)
+        raw.mark(2)
+        val gzip = raw.read() == 0x1F && raw.read() == 0x8B
+        raw.reset()
+        return if (gzip) GzipCompressorInputStream(raw) else XZCompressorInputStream(raw)
     }
 
     private fun clean(name: String): String = name.removePrefix("./").trimEnd('/')

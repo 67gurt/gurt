@@ -27,6 +27,11 @@ object Preflight {
     private const val MIN_FREE_GB = 6L
     private const val GB = 1024L * 1024L * 1024L
 
+    fun batteryRequest(ctx: Context) = Intent(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        android.net.Uri.parse("package:${ctx.packageName}")
+    )
+
     fun driversDir(ctx: Context) = File(ctx.filesDir, "drivers").apply { mkdirs() }
 
     fun run(ctx: Context): List<Check> = listOf(
@@ -107,7 +112,7 @@ object Preflight {
         else
             Check(
                 "Battery optimization", Level.WARN, "app can be paused in background",
-                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                batteryRequest(ctx)
             )
     }
 
