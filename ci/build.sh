@@ -12,7 +12,14 @@ asset=$(curl -fsSL "https://api.github.com/repos/termux/proot-distro/releases?pe
 export ROOTFS_URL="${asset%% *}"
 export ROOTFS_SHA256="${asset#* }"
 ROOTFS_SHA256="${ROOTFS_SHA256#sha256:}"
-case "$ROOTFS_URL" in https://*) ;; *) echo "rootfs release not found" >&2; exit 1 ;; esac
+case "$ROOTFS_URL" in
+    https://*) ;;
+    *)
+        names=$(curl -fsSL "https://api.github.com/repos/termux/proot-distro/releases?per_page=20" | jq -r '[.[] | .tag_name + ":" + ([.assets[].name | select(test("debian"))] | join(","))] | join(" | ")')
+        echo "::error::rootfs release not found: $names"
+        exit 1
+        ;;
+esac
 
 if [ ! -d "$x11/.git" ]; then
     git clone https://github.com/termux/termux-x11 "$x11"
