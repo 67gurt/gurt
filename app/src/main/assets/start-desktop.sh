@@ -22,6 +22,12 @@ chmod 700 "$XDG_RUNTIME_DIR"
 
 case "$1" in
     gnome)
+        mkdir -p /run/dbus
+        rm -f /run/dbus/pid
+        dbus-daemon --system --fork 2>/dev/null
+        export EGL_PLATFORM=x11
+        export MUTTER_DEBUG_FORCE_EGL_STREAM=0
+        export GNOME_SHELL_SLOWDOWN_FACTOR=1
         export XDG_CURRENT_DESKTOP=GNOME
         export GNOME_SHELL_SESSION_MODE=ubuntu
         exec dbus-launch --exit-with-session gnome-session
