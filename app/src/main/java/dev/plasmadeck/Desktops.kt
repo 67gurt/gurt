@@ -11,5 +11,5 @@ object Desktops {
         ctx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("desktop", de).apply()
     }
 
-    fun label(de: String) = if (de == "gnome") "GNOME" else "KDE Plasma"
+    fun label(de: String) = if (de == "mobile") "Plasma Mobile" else "KDE Plasma"
 }

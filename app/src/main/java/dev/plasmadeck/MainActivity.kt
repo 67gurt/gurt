@@ -57,10 +57,10 @@ class MainActivity : AppCompatActivity() {
         main.setOnClickListener { onMain() }
 
         val group = findViewById<MaterialButtonToggleGroup>(R.id.desktop_group)
-        group.check(if (Desktops.current(this) == "gnome") R.id.pick_gnome else R.id.pick_kde)
+        group.check(if (Desktops.current(this) == "mobile") R.id.pick_mobile else R.id.pick_kde)
         group.addOnButtonCheckedListener { _, id, checked ->
             if (checked) {
-                Desktops.select(this, if (id == R.id.pick_gnome) "gnome" else "kde")
+                Desktops.select(this, if (id == R.id.pick_mobile) "mobile" else "kde")
                 render()
             }
         }

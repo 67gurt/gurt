@@ -6,11 +6,17 @@ DE="$1"
 COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils
     firefox-esr mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools fonts-noto-core"
 
-case "$DE" in
-    kde) DESKTOP="plasma-desktop kwin-x11 plasma-workspace breeze konsole dolphin" ;;
-    gnome) DESKTOP="gnome-session gnome-shell mutter gnome-terminal nautilus adwaita-icon-theme" ;;
-    *) echo "unknown desktop: $DE"; exit 1 ;;
-esac
+DESKTOP="plasma-desktop kwin-x11 plasma-workspace plasma-workspace-wallpapers breeze breeze-icon-theme
+    systemsettings plasma-nm kscreen konsole dolphin kate ark gwenview"
+
+if [ "$DE" = mobile ]; then
+    apt-get update
+    if ! apt-cache show plasma-mobile >/dev/null 2>&1; then
+        echo "plasma-mobile is not available in this Debian release"
+        exit 1
+    fi
+    DESKTOP="$DESKTOP plasma-mobile"
+fi
 
 PACKAGES="$COMMON $DESKTOP"
 
@@ -28,4 +34,4 @@ apt-get install -y --no-install-recommends \
     $PACKAGES
 
 apt-get clean
-touch "/root/.provisioned-$DE"
+touch "/root/.provisioned-$DE-2"

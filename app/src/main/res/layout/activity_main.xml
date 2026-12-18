@@ -154,12 +154,12 @@
                 android:text="KDE Plasma" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/pick_gnome"
+                android:id="@+id/pick_mobile"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="GNOME" />
+                android:text="Plasma Mobile" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <com.google.android.material.button.MaterialButton
