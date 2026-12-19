@@ -1,10 +1,20 @@
 export DISPLAY=:0
 export XDG_RUNTIME_DIR=/tmp/runtime-root
 export XDG_SESSION_TYPE=x11
-export KWIN_COMPOSE=N
 export QT_QUICK_BACKEND=software
-export LIBGL_ALWAYS_SOFTWARE=1
-[ -f /opt/drivers/icd.json ] && export VK_ICD_FILENAMES=/opt/drivers/icd.json
+
+if [ -f /opt/drivers/icd.json ]; then
+    export VK_ICD_FILENAMES=/opt/drivers/icd.json
+    export MESA_LOADER_DRIVER_OVERRIDE=zink
+    export ZINK_DESCRIPTORS=lazy
+    export TU_DEBUG=sysmem
+    export KWIN_COMPOSE=O
+    gpu=1
+else
+    export LIBGL_ALWAYS_SOFTWARE=1
+    export KWIN_COMPOSE=N
+    gpu=0
+fi
 
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
@@ -42,6 +52,20 @@ if command -v xdpyinfo >/dev/null; then
     echo "display ready: $now"
 else
     sleep 8
+fi
+
+if [ "$gpu" = 1 ]; then
+    (
+        sleep 40
+        for p in /proc/[0-9]*; do
+            case "$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" in
+                */kwin_x11*|kwin_x11*) exit 0 ;;
+            esac
+        done
+        echo "kwin_x11 did not stay up with the GPU, restarting without effects"
+        KWIN_COMPOSE=N LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE= kwin_x11 --replace &
+        wait
+    ) &
 fi
 
 exec dbus-launch --exit-with-session startplasma-x11
