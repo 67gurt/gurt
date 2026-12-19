@@ -3,17 +3,25 @@ export XDG_RUNTIME_DIR=/tmp/runtime-root
 export XDG_SESSION_TYPE=x11
 export QT_QUICK_BACKEND=software
 
+gpu=0
 if [ -f /opt/drivers/icd.json ]; then
     export VK_ICD_FILENAMES=/opt/drivers/icd.json
+    if timeout 25 vulkaninfo --summary > /tmp/vulkan-test.log 2>&1; then
+        gpu=1
+    else
+        echo "Vulkan test failed, the imported driver does not work here:"
+        head -8 /tmp/vulkan-test.log
+    fi
+fi
+
+if [ "$gpu" = 1 ]; then
     export MESA_LOADER_DRIVER_OVERRIDE=zink
     export ZINK_DESCRIPTORS=lazy
     export TU_DEBUG=sysmem
     export KWIN_COMPOSE=O
-    gpu=1
 else
     export LIBGL_ALWAYS_SOFTWARE=1
     export KWIN_COMPOSE=N
-    gpu=0
 fi
 
 mkdir -p "$XDG_RUNTIME_DIR"
