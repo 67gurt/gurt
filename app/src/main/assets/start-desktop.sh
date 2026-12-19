@@ -110,8 +110,8 @@ if [ "$gpu" = 1 ]; then
             [ $n -ge 3 ] && break
         done
         echo "kwin_x11 did not stay up with the default setup"
-        export QT_LOGGING_RULES="kwin_*=true;kwin_*.debug=true"
-        for try in "glx 1" "egl 1" "glx 0"; do
+        export QT_LOGGING_RULES="kwin_*=true;qt.qpa.gl=true;qt.qpa.xcb*=true;qt.glx=true;qt.opengl=true"
+        for try in "glx 1"; do
             set -- $try
             echo "trying kwin on $1, kopper off: $2"
             if [ "$2" = 1 ]; then export LIBGL_KOPPER_DISABLE=true; else unset LIBGL_KOPPER_DISABLE; fi
@@ -124,7 +124,7 @@ if [ "$gpu" = 1 ]; then
                 exit 0
             fi
             echo "failed:"
-            grep -i "kwin_scene\|kwin_core\|opengl\|context\|egl\|glx" /tmp/kwin-try.log | head -12
+            grep -i "qt\.\|kwin_scene\|opengl\|context\|egl\|glx\|gl " /tmp/kwin-try.log | head -40
         done
         echo "falling back to xfwm4 with software compositing"
         command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
