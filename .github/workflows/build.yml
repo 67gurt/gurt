@@ -16,6 +16,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_B64" ]; then
+            echo "$SIGNING_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plasmadeck.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/plasmadeck.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_PASSWORD=$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+          fi
       - run: ci/build.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -23,6 +32,7 @@ jobs:
           path: x11/plasmadeck/build/outputs/apk/debug/*.apk
       - env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
           gh release delete nightly --yes --cleanup-tag || true
-          gh release create nightly x11/plasmadeck/build/outputs/apk/debug/*.apk --prerelease --title nightly --notes "Debug build"
+          gh release create nightly x11/plasmadeck/build/outputs/apk/debug/*.apk --prerelease --title nightly --notes "versionCode=$((10 + GITHUB_RUN_NUMBER))"

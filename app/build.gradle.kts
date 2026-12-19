@@ -18,6 +18,16 @@ android {
         buildConfigField("String", "ROOTFS_SHA256", "\"${System.getenv("ROOTFS_SHA256") ?: ""}\"")
     }
 
+    val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
+    if (keystorePath != null && file(keystorePath).exists()) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("SIGNING_PASSWORD")
+            keyAlias = "plasmadeck"
+            keyPassword = System.getenv("SIGNING_PASSWORD")
+        }
+    }
+
     buildFeatures { buildConfig = true }
 
     compileOptions {

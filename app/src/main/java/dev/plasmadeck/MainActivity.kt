@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity() {
         main.setOnClickListener { onMain() }
 
         askBatteryExemption()
+        checkForUpdate()
     }
 
     override fun onResume() {
@@ -70,6 +71,39 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         Status.listener = null
         super.onPause()
+    }
+
+    private fun checkForUpdate() {
+        val button = findViewById<com.google.android.material.button.MaterialButton>(R.id.update)
+        Thread {
+            val update = try { Updater.check(this) } catch (e: Exception) { null } ?: return@Thread
+            runOnUiThread {
+                button.text = "Update available, tap to install"
+                button.visibility = View.VISIBLE
+                button.setOnClickListener {
+                    if (!packageManager.canRequestPackageInstalls()) {
+                        startActivity(
+                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                        )
+                        return@setOnClickListener
+                    }
+                    button.isEnabled = false
+                    Thread {
+                        try {
+                            Updater.install(this, update) { pct ->
+                                runOnUiThread { button.text = "Downloading update $pct%" }
+                            }
+                        } catch (e: Exception) {
+                            Logs.error(this, e)
+                            runOnUiThread {
+                                button.isEnabled = true
+                                button.text = "Update failed, tap to try again"
+                            }
+                        }
+                    }.start()
+                }
+            }
+        }.start()
     }
 
     private fun askBatteryExemption() {
