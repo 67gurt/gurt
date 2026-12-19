@@ -1,7 +1,9 @@
 export DISPLAY=:0
 export XDG_RUNTIME_DIR=/tmp/runtime-root
 export XDG_SESSION_TYPE=x11
-export KWIN_COMPOSE=N
+export KWIN_COMPOSE=O
+export EGL_PLATFORM=x11
+export GALLIUM_DRIVER=llvmpipe
 export QT_QUICK_BACKEND=software
 export LIBGL_ALWAYS_SOFTWARE=1
 [ -f /opt/drivers/icd.json ] && export VK_ICD_FILENAMES=/opt/drivers/icd.json
@@ -43,5 +45,21 @@ if command -v xdpyinfo >/dev/null; then
 else
     sleep 8
 fi
+
+kwriteconfig6 --file kwinrc --group Compositing --key Backend OpenGL
+kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
+kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
+
+(
+    sleep 35
+    for p in /proc/[0-9]*; do
+        case "$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" in
+            */kwin_x11*|kwin_x11*) exit 0 ;;
+        esac
+    done
+    echo "kwin_x11 did not stay up with OpenGL, restarting without compositing"
+    KWIN_COMPOSE=N kwin_x11 --replace &
+    wait
+) &
 
 exec dbus-launch --exit-with-session startplasma-x11
