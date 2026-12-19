@@ -104,4 +104,17 @@ if [ "$gpu" = 1 ]; then
     ) &
 fi
 
+if [ "$gpu" != 1 ]; then
+    command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
+    if command -v xfwm4 >/dev/null; then
+        cat > /usr/local/bin/pd-wm <<'WM'
+#!/bin/sh
+exec xfwm4 --compositor=on --replace
+WM
+        chmod +x /usr/local/bin/pd-wm
+        export KDEWM=/usr/local/bin/pd-wm
+        echo "window manager: xfwm4 with software compositing"
+    fi
+fi
+
 exec dbus-launch --exit-with-session startplasma-x11
