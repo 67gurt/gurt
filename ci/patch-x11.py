@@ -106,8 +106,10 @@ def autoscale(text):
         '            case "scaled": {',
         """            case "auto": {
                 int dpi = activity.getResources().getDisplayMetrics().densityDpi;
-                w = Math.max(640, width * 208 / dpi);
-                h = Math.max(480, height * 208 / dpi);
+                float factor = 208f / dpi;
+                if (width * factor < 640) factor = 640f / width;
+                w = Math.round(width * factor);
+                h = Math.round(height * factor);
                 break;
             }
             case "scaled": {""",
