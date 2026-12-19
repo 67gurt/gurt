@@ -40,7 +40,7 @@ if [ "$gpu" = 1 ]; then
     echo "== glxinfo under zink =="
     LIBGL_DEBUG=verbose MESA_DEBUG=1 timeout 40 glxinfo -B 2>&1 | head -30
     echo "== eglinfo under zink =="
-    LIBGL_DEBUG=verbose timeout 40 eglinfo -B 2>&1 | head -30
+    EGL_LOG_LEVEL=debug MESA_DEBUG=1 timeout 40 eglinfo -p x11 2>&1 | grep -v drirc | head -25
 else
     export LIBGL_ALWAYS_SOFTWARE=1
     export KWIN_COMPOSE=N
@@ -98,8 +98,20 @@ if [ "$gpu" = 1 ]; then
                 */kwin_x11*|kwin_x11*) exit 0 ;;
             esac
         done
-        echo "kwin_x11 did not stay up with the GPU, restarting without effects"
-        KWIN_COMPOSE=N LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE= kwin_x11 --replace &
+        echo "kwin_x11 did not stay up on EGL, trying GLX"
+        KWIN_OPENGL_INTERFACE=glx KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-glx.log 2>&1 &
+        k=$!
+        sleep 12
+        if kill -0 $k 2>/dev/null; then
+            echo "kwin_x11 is running on GLX with the GPU"
+            wait $k
+            exit 0
+        fi
+        echo "GLX failed too:"
+        tail -8 /tmp/kwin-glx.log
+        echo "falling back to xfwm4 with software compositing"
+        command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
+        LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE= xfwm4 --compositor=on --replace &
         wait
     ) &
 fi
