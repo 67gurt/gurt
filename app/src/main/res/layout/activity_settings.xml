@@ -132,10 +132,16 @@
             android:layout_height="wrap_content">
 
             <RadioButton
+                android:id="@+id/touch_gestures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Touchscreen with gestures" />
+
+            <RadioButton
                 android:id="@+id/touch_direct"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Direct touch" />
+                android:text="Raw touch, for apps with touch support" />
 
             <RadioButton
                 android:id="@+id/touch_pad"
@@ -143,6 +149,12 @@
                 android:layout_height="wrap_content"
                 android:text="Trackpad" />
         </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Gestures: tap clicks, two finger tap right clicks, three finger tap middle clicks, two finger drag scrolls, long press drags."
+            android:textAppearance="?attr/textAppearanceBodySmall" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/capture"

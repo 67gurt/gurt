@@ -17,7 +17,7 @@ def defaults(text):
     for key, old, new in [
         ("fullscreen", "false", "true"),
         ("displayResolutionMode", "native", "auto"),
-        ("touchMode", "1", "3"),
+        ("touchMode", "1", "2"),
         ("hideCutout", "false", "true"),
         ("showAdditionalKbd", "true", "false"),
     ]:

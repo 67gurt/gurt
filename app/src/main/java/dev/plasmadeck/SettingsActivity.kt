@@ -93,9 +93,15 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val touch = findViewById<RadioGroup>(R.id.touch)
-        touch.check(if (prefs.getString("touchMode", "3") == "1") R.id.touch_pad else R.id.touch_direct)
+        val touchModes = mapOf(
+            R.id.touch_gestures to "2",
+            R.id.touch_direct to "3",
+            R.id.touch_pad to "1"
+        )
+        val currentTouch = prefs.getString("touchMode", "2") ?: "2"
+        touch.check(touchModes.entries.firstOrNull { it.value == currentTouch }?.key ?: R.id.touch_gestures)
         touch.setOnCheckedChangeListener { _, id ->
-            prefs.edit().putString("touchMode", if (id == R.id.touch_pad) "1" else "3").apply()
+            prefs.edit().putString("touchMode", touchModes[id] ?: "2").apply()
         }
 
         val capture = findViewById<MaterialSwitch>(R.id.capture)

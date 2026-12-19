@@ -61,12 +61,12 @@ object Desktop {
 
     private fun applyDisplayPrefs(activity: Activity) {
         val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-        if (prefs.getBoolean("pd_defaults_v2", false)) return
+        if (prefs.getBoolean("pd_defaults_v3", false)) return
         prefs.edit()
             .putString("displayResolutionMode", "auto")
-            .putString("touchMode", "3")
+            .putString("touchMode", "2")
             .putString("forceOrientation", "auto")
-            .putBoolean("pd_defaults_v2", true)
+            .putBoolean("pd_defaults_v3", true)
             .apply()
     }
 
