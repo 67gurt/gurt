@@ -36,6 +36,11 @@ if [ "$gpu" = 1 ]; then
     export ZINK_DESCRIPTORS=lazy
     export TU_DEBUG=sysmem
     export KWIN_COMPOSE=O
+    command -v glxinfo >/dev/null || apt-get install -y mesa-utils >/dev/null 2>&1
+    echo "== glxinfo under zink =="
+    LIBGL_DEBUG=verbose MESA_DEBUG=1 timeout 40 glxinfo -B 2>&1 | head -30
+    echo "== eglinfo under zink =="
+    LIBGL_DEBUG=verbose timeout 40 eglinfo -B 2>&1 | head -30
 else
     export LIBGL_ALWAYS_SOFTWARE=1
     export KWIN_COMPOSE=N
