@@ -33,7 +33,7 @@ object Desktop {
         val socket = File(proot.tmp, ".X11-unix/X0")
         socket.delete()
 
-        applyDisplayPrefs(activity, Desktops.current(activity))
+        applyDisplayPrefs(activity)
 
         Status.set("Starting display")
         server = launchServer(activity, proot.tmp)
@@ -59,13 +59,15 @@ object Desktop {
         Status.set("Session ended")
     }
 
-    private fun applyDisplayPrefs(activity: Activity, de: String) {
-        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(activity).edit()
-        prefs.putString("forceOrientation", "auto")
-        prefs.putString("touchMode", "3")
-        prefs.putString("displayResolutionMode", "scaled")
-        prefs.putInt("displayScale", 220)
-        prefs.apply()
+    private fun applyDisplayPrefs(activity: Activity) {
+        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(activity)
+        if (prefs.getBoolean("pd_defaults_v2", false)) return
+        prefs.edit()
+            .putString("displayResolutionMode", "auto")
+            .putString("touchMode", "3")
+            .putString("forceOrientation", "auto")
+            .putBoolean("pd_defaults_v2", true)
+            .apply()
     }
 
     private fun launchServer(activity: Activity, tmp: File): Process {

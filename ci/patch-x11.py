@@ -16,7 +16,8 @@ def edit(path, fn):
 def defaults(text):
     for key, old, new in [
         ("fullscreen", "false", "true"),
-        ("forceOrientation", "auto", "landscape"),
+        ("displayResolutionMode", "native", "auto"),
+        ("touchMode", "1", "3"),
         ("hideCutout", "false", "true"),
         ("showAdditionalKbd", "true", "false"),
     ]:
@@ -90,3 +91,29 @@ def stub(text):
 edit("res/xml/preferences.xml", defaults)
 edit("res/layout/main_activity.xml", layout)
 edit("java/com/termux/x11/MainActivity.java", activity)
+
+
+def variants(text):
+    return text.replace(
+        '<string-array name="displayResolutionVariants">\n        <item>native</item>',
+        '<string-array name="displayResolutionVariants">\n        <item>auto</item>\n        <item>native</item>',
+        1,
+    )
+
+
+def autoscale(text):
+    return text.replace(
+        '            case "scaled": {',
+        """            case "auto": {
+                int dpi = activity.getResources().getDisplayMetrics().densityDpi;
+                w = Math.max(640, width * 208 / dpi);
+                h = Math.max(480, height * 208 / dpi);
+                break;
+            }
+            case "scaled": {""",
+        1,
+    )
+
+
+edit("res/values/arrays.xml", variants)
+edit("java/com/termux/x11/LorieView.java", autoscale)

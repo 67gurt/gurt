@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.find_driver).setOnClickListener { findDriver() }
         findViewById<View>(R.id.import_driver).setOnClickListener { picker.launch(arrayOf("*/*")) }
         findViewById<View>(R.id.save_logs).setOnClickListener { saver.launch("plasmadeck-logs.txt") }
+        findViewById<View>(R.id.display_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
         main.setOnClickListener { onMain() }
 

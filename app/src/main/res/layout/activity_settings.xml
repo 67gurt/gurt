@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:text="Display settings"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Resolution"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <RadioGroup
+            android:id="@+id/res_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/res_auto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Auto, fits the phone or a monitor" />
+
+            <RadioButton
+                android:id="@+id/res_native"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Native, every pixel of the screen" />
+
+            <RadioButton
+                android:id="@+id/res_scaled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Scaled, pick a percentage" />
+
+            <RadioButton
+                android:id="@+id/res_custom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Custom size" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:id="@+id/scale_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/scale_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <SeekBar
+                android:id="@+id/scale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="270" />
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/custom_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Width x height, for example 1920x1080"
+            android:visibility="gone">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/custom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Orientation"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <RadioGroup
+            android:id="@+id/orientation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/or_auto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rotate with the phone" />
+
+            <RadioButton
+                android:id="@+id/or_landscape"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Landscape" />
+
+            <RadioButton
+                android:id="@+id/or_portrait"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Portrait" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Touch"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <RadioGroup
+            android:id="@+id/touch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/touch_direct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Direct touch" />
+
+            <RadioButton
+                android:id="@+id/touch_pad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Trackpad" />
+        </RadioGroup>
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/capture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Capture an external mouse" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Changes apply the next time you start the desktop."
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+    </LinearLayout>
+</ScrollView>

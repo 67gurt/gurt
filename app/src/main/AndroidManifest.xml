@@ -20,6 +20,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".SettingsActivity" />
+
         <activity android:name="com.termux.x11.MainActivity" tools:node="merge">
             <intent-filter tools:node="removeAll" />
         </activity>
