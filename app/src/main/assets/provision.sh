@@ -3,7 +3,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 DE="$1"
 
-COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils
+COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils x11-utils
     mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools fonts-noto-core"
 
 DESKTOP="plasma-desktop kwin-x11 plasma-workspace plasma-workspace-wallpapers breeze breeze-icon-theme

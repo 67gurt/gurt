@@ -20,4 +20,33 @@ chmod 700 "$XDG_RUNTIME_DIR"
     done
 ) &
 
+screen_size() {
+    xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1x\2/p'
+}
+
+if command -v xdpyinfo >/dev/null; then
+    last=""
+    stable=0
+    for i in $(seq 1 40); do
+        now=$(screen_size)
+        w=${now%x*}
+        h=${now#*x}
+        right=1
+        if [ "$1" = portrait ] && [ -n "$now" ] && [ "$w" -ge "$h" ]; then
+            right=0
+        fi
+        if [ -n "$now" ] && [ "$now" = "$last" ] && [ "$right" = 1 ]; then
+            stable=$((stable + 1))
+        else
+            stable=0
+        fi
+        [ "$stable" -ge 3 ] && break
+        last=$now
+        sleep 1
+    done
+    echo "display ready: $now"
+else
+    sleep 8
+fi
+
 exec dbus-launch --exit-with-session startplasma-x11
