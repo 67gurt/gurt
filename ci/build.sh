@@ -31,4 +31,7 @@ include ':plasmadeck'
 GRADLE
 
 cd "$x11"
-./gradlew :plasmadeck:assembleDebug
+if ! ./gradlew :plasmadeck:assembleDebug > "$RUNNER_TEMP/gradle.log" 2>&1; then
+    grep -E "^e: |error:|What went wrong|Execution failed" -A2 "$RUNNER_TEMP/gradle.log" | head -20 | while read -r line; do echo "::error::$line"; done
+    exit 1
+fi
