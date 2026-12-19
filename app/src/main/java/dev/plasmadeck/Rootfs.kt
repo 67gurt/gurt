@@ -20,7 +20,7 @@ object Rootfs {
     fun extracted(ctx: Context) = File(dir(ctx), ".extracted").exists()
 
     fun provisioned(ctx: Context, de: String) =
-        File(dir(ctx), "root/.provisioned-$de-4").exists()
+        File(dir(ctx), "root").listFiles()?.any { it.name.startsWith(".provisioned-") } == true
 
     fun download(url: String, dest: File, onProgress: (Int) -> Unit) {
         val conn = URL(url).openConnection() as HttpURLConnection

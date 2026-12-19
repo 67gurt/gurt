@@ -9,14 +9,6 @@ COMMON="ca-certificates dbus-x11 xdg-utils xkb-data x11-xkb-utils
 DESKTOP="plasma-desktop kwin-x11 plasma-workspace plasma-workspace-wallpapers breeze breeze-icon-theme
     systemsettings plasma-nm kscreen konsole dolphin"
 
-if [ "$DE" = mobile ]; then
-    apt-get update
-    if ! apt-cache show plasma-mobile >/dev/null 2>&1; then
-        echo "plasma-mobile is not available in this Debian release"
-        exit 1
-    fi
-    DESKTOP="$DESKTOP plasma-mobile kwin-wayland xwayland x11-utils qml6-module-org-kde-kirigamiaddons-formcard"
-fi
 
 PACKAGES="$COMMON $DESKTOP"
 
@@ -44,19 +36,4 @@ do
 done
 
 apt-get clean
-if [ "$DE" = mobile ]; then
-    [ -e /usr/bin/kwin_wayland.real ] ||
-        dpkg-divert --local --rename --divert /usr/bin/kwin_wayland.real --add /usr/bin/kwin_wayland
-    cat > /usr/bin/kwin_wayland <<'SHIM'
-#!/bin/sh
-size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
-if [ -n "$size" ]; then
-    set -- "$@" --width "${size% *}" --height "${size#* }"
-fi
-unset QT_QPA_PLATFORM
-exec /usr/bin/kwin_wayland.real "$@"
-SHIM
-    chmod 755 /usr/bin/kwin_wayland
-fi
-
 touch "/root/.provisioned-$DE-4"
