@@ -90,18 +90,29 @@ else
     sleep 8
 fi
 
+kwin_alive() {
+    for p in /proc/[0-9]*; do
+        case "$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" in
+            */kwin_x11*|kwin_x11*) return 0 ;;
+        esac
+    done
+    return 1
+}
+
 if [ "$gpu" = 1 ]; then
     (
-        sleep 40
-        for p in /proc/[0-9]*; do
-            case "$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" in
-                */kwin_x11*|kwin_x11*) exit 0 ;;
-            esac
+        sleep 12
+        n=0
+        while [ $n -lt 40 ]; do
+            kwin_alive && exit 0
+            sleep 2
+            n=$((n + 1))
+            [ $n -ge 3 ] && break
         done
         echo "kwin_x11 did not stay up on EGL, trying GLX"
         KWIN_OPENGL_INTERFACE=glx KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-glx.log 2>&1 &
         k=$!
-        sleep 12
+        sleep 8
         if kill -0 $k 2>/dev/null; then
             echo "kwin_x11 is running on GLX with the GPU"
             wait $k
