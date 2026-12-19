@@ -1,0 +1,30 @@
+name: Build Wayland APK
+on:
+  push:
+    branches: [wayland]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-linux-android
+      - name: Android NDK r28
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/ndk.zip" https://dl.google.com/android/repository/android-ndk-r28-linux.zip
+          unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
+          echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-r28" >> "$GITHUB_ENV"
+      - name: Build APK
+        run: cargo apk --release --debuggable -o target/plasmadeck-wayland.apk 2>&1 | tail -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plasmadeck-wayland
+          path: target/plasmadeck-wayland.apk
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly-wayland --cleanup-tag -y || true
+          gh release create nightly-wayland target/plasmadeck-wayland.apk --prerelease --title "Wayland nightly" --notes "KDE on Local Desktop base"

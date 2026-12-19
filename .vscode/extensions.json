@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "rust-lang.rust-analyzer",
+    "mister-teddy.localdesktop-dev",
+    "vadimcn.vscode-lldb"
+  ],
+  "unwantedRecommendations": ["nisargjhaveri.android-debug"]
+}

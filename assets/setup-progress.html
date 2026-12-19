@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Setting up Local Desktop</title>
+    <link rel="stylesheet" href="ui/theme.css" />
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* The user manual fills the screen; the log takes its place when asked for */
+      .view {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      .docs,
+      .logpanel {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .docs {
+        border: 0;
+        background: var(--ink);
+      }
+      .logpanel {
+        display: none;
+        flex-direction: column;
+        background: var(--black);
+      }
+      .is-log-open .logpanel {
+        display: flex;
+      }
+      .logpanel__bar {
+        display: flex;
+        gap: 6px;
+        padding: 10px 14px;
+        background: var(--panel-raised);
+        border-bottom: 3px solid var(--black);
+      }
+      .logpanel__bar i {
+        width: 9px;
+        height: 9px;
+        background: var(--red);
+      }
+      .logpanel__bar i:nth-child(2) {
+        background: var(--yellow);
+      }
+      .logpanel__bar i:nth-child(3) {
+        background: var(--green);
+      }
+      .log {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 10px 14px;
+        font: 400 12px/1.5 var(--mono);
+        overscroll-behavior: contain;
+      }
+      .log div {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 10px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .log time {
+        color: #5d6070;
+      }
+      .log .is-error {
+        color: #ff7b72;
+      }
+
+      /* Progress along the bottom. Every line is one line, so nothing moves as the text changes. */
+      .status {
+        flex: none;
+        padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 3px solid var(--black);
+        box-shadow: 0 -1px 0 var(--line);
+      }
+      .status__inner {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 9px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .title,
+      .detail {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .title {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .detail {
+        color: var(--muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .percent {
+        flex: none;
+        font-weight: 700;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+        color: var(--green);
+      }
+      .is-failed .title,
+      .is-failed .percent {
+        color: #ff7b72;
+      }
+
+      /* One square per step */
+      .steps {
+        flex: none;
+        display: flex;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        width: 10px;
+        height: 10px;
+        background: var(--line);
+      }
+      .steps .is-done {
+        background: var(--green);
+      }
+      .steps .is-active {
+        background: var(--green);
+        animation: blink 1s steps(2, start) infinite;
+      }
+      .steps .is-failed {
+        background: var(--red);
+      }
+
+      /* Blocky bar: green cells on black */
+      .meter {
+        height: 16px;
+        padding: 3px;
+        background: var(--black);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .meter__fill {
+        height: 100%;
+        width: 0;
+        background: repeating-linear-gradient(90deg, var(--green) 0 10px, transparent 10px 13px);
+        transition: width 0.4s steps(6, end);
+      }
+      .is-failed .meter__fill {
+        background: repeating-linear-gradient(90deg, var(--red) 0 10px, transparent 10px 13px);
+      }
+
+      .status .button {
+        min-height: 34px;
+        padding: 0 12px;
+        border-width: 2px;
+        box-shadow: 3px 3px 0 var(--black);
+        font-size: 13px;
+      }
+      .button[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="view">
+      <iframe
+        class="docs"
+        title="User manual"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-top-navigation-by-user-activation"
+        src="https://localdesktop.github.io/docs/user/getting-started"
+      ></iframe>
+      <section class="logpanel" aria-label="Setup log">
+        <div class="logpanel__bar"><i></i><i></i><i></i></div>
+        <div class="log" id="log"></div>
+      </section>
+    </main>
+
+    <footer class="status" id="progress">
+      <div class="status__inner">
+        <div class="row">
+          <ol class="steps" id="steps"></ol>
+          <span class="title" id="step">Connecting</span>
+          <span class="percent" id="percent">0%</span>
+        </div>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meter">
+          <div class="meter__fill" id="fill"></div>
+        </div>
+        <div class="row">
+          <span class="detail" id="detail"></span>
+          <button class="button button--red" id="retry" hidden>Try again</button>
+          <button class="button button--ghost" id="toggle-log">Log</button>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      let state = null;
+      let socket = null;
+
+      function render() {
+        if (!state) return;
+        const stick = atBottom();
+        const percent = Math.floor(state.progress * 100);
+        const active = state.steps.find((s) => s.status === "active" || s.status === "failed");
+        const failed = !!state.error;
+
+        $("progress").classList.toggle("is-failed", failed);
+        $("percent").textContent = `${percent}%`;
+        $("fill").style.width = `${state.progress * 100}%`;
+        $("meter").setAttribute("aria-valuenow", percent);
+
+        if (state.finished) {
+          $("step").textContent = "Starting the desktop";
+          $("detail").textContent = "";
+        } else if (failed) {
+          $("step").textContent = "Setup stopped";
+          $("detail").textContent = state.error;
+        } else {
+          $("step").textContent = active ? active.title : "Getting ready";
+          $("detail").textContent = active ? active.detail : "";
+        }
+        $("retry").hidden = !failed;
+        if (failed && !logOpen()) toggleLog();
+
+        $("steps").innerHTML = state.steps
+          .map((s) => `<li class="is-${s.status}" title="${escape(s.title)}"></li>`)
+          .join("");
+        if (stick) $("log").scrollTop = $("log").scrollHeight;
+      }
+
+      function escape(text) {
+        return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      }
+
+      function addLines(newLines) {
+        const log = $("log");
+        const stick = atBottom();
+        for (const line of newLines) {
+          const row = document.createElement("div");
+          if (line.error) row.className = "is-error";
+          const time = new Date(line.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+          row.innerHTML = `<time>${time}</time><span>${escape(line.text)}</span>`;
+          log.appendChild(row);
+        }
+        while (log.childElementCount > 600) log.removeChild(log.firstChild);
+        if (stick) log.scrollTop = log.scrollHeight;
+      }
+
+      function atBottom() {
+        const log = $("log");
+        return !logOpen() || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      }
+
+      const logOpen = () => document.body.classList.contains("is-log-open");
+
+      function toggleLog() {
+        const open = document.body.classList.toggle("is-log-open");
+        $("toggle-log").textContent = open ? "Manual" : "Log";
+        if (open) $("log").scrollTop = $("log").scrollHeight;
+      }
+
+      $("toggle-log").addEventListener("click", toggleLog);
+      $("retry").addEventListener("click", () => {
+        if (socket && socket.readyState === WebSocket.OPEN) socket.send("retry");
+      });
+
+      function connect() {
+        const port = new URLSearchParams(location.search).get("port");
+        socket = new WebSocket(`ws://127.0.0.1:${port}`, "rust-websocket");
+        socket.onopen = () => {
+          $("log").textContent = "";
+        };
+        socket.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+          if (message.type === "state") {
+            state = message;
+            render();
+          } else if (message.type === "log") {
+            addLines(message.lines);
+          }
+        };
+        socket.onclose = () => setTimeout(connect, 1000);
+      }
+      connect();
+    </script>
+  </body>
+</html>
