@@ -75,7 +75,7 @@ object Preflight {
         val kgsl = File("/dev/kgsl-3d0")
         return when {
             renderer == null -> Check("GPU", Level.WARN, "could not read renderer")
-            !renderer.contains("Adreno", true) -> Check("GPU", Level.FAIL, renderer)
+            !renderer.contains("Adreno", true) -> Check("GPU", Level.WARN, "$renderer, no acceleration, software mode")
             !(kgsl.canRead() && kgsl.canWrite()) -> Check("GPU", Level.WARN, "$renderer, no access to /dev/kgsl-3d0")
             else -> Check("GPU", Level.OK, renderer)
         }

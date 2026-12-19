@@ -41,6 +41,12 @@ else
     export KWIN_COMPOSE=N
 fi
 
+if [ "$gpu" != 1 ] && command -v kwriteconfig6 >/dev/null; then
+    kwriteconfig6 --file kwinrc --group Windows --key MoveMode Transparent
+    kwriteconfig6 --file kwinrc --group Windows --key ResizeMode Transparent
+    kwriteconfig6 --file kwinrc --group Compositing --key Enabled false
+fi
+
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
 
