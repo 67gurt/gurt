@@ -6,11 +6,28 @@ export QT_QUICK_BACKEND=software
 gpu=0
 if [ -f /opt/drivers/icd.json ]; then
     export VK_ICD_FILENAMES=/opt/drivers/icd.json
+    [ -d /opt/drivers/lib ] && export LD_LIBRARY_PATH=/opt/drivers/lib
+    if ! timeout 25 vulkaninfo --summary > /tmp/vulkan-test.log 2>&1 \
+        && grep -q wl_fixes_interface /tmp/vulkan-test.log && [ ! -d /opt/drivers/lib ]; then
+        echo "Driver needs a newer libwayland, fetching it"
+        base=https://deb.debian.org/debian/pool/main/w/wayland/
+        w=/tmp/wl; rm -rf $w; mkdir -p $w
+        if aria2c -q -d $w -o idx.html $base; then
+            deb=$(grep -o 'libwayland-client0_[0-9][^"]*_arm64\.deb' $w/idx.html | sort -uV | tail -1)
+            echo "using $deb"
+            if aria2c -q -d $w -o w.deb "$base$deb"; then
+                dpkg-deb -x $w/w.deb $w/x
+                mkdir -p /opt/drivers/lib
+                cp -a $w/x/usr/lib/aarch64-linux-gnu/libwayland-client.so.0* /opt/drivers/lib/
+                export LD_LIBRARY_PATH=/opt/drivers/lib
+            fi
+        fi
+    fi
     if timeout 25 vulkaninfo --summary > /tmp/vulkan-test.log 2>&1; then
         gpu=1
     else
         echo "Vulkan test failed, the imported driver does not work here:"
-        head -8 /tmp/vulkan-test.log
+        head -8 /tmp/vulkan-test.log; unset LD_LIBRARY_PATH
     fi
 fi
 
