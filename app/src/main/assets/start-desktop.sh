@@ -109,19 +109,23 @@ if [ "$gpu" = 1 ]; then
             n=$((n + 1))
             [ $n -ge 3 ] && break
         done
-        echo "kwin_x11 did not stay up on EGL, trying GLX"
+        echo "kwin_x11 did not stay up with the default setup"
         export QT_LOGGING_RULES="kwin_*=true;kwin_*.debug=true"
-        export LIBGL_DEBUG=verbose EGL_LOG_LEVEL=debug MESA_DEBUG=1
-        KWIN_OPENGL_INTERFACE=glx KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-glx.log 2>&1 &
-        k=$!
-        sleep 8
-        if kill -0 $k 2>/dev/null; then
-            echo "kwin_x11 is running on GLX with the GPU"
-            wait $k
-            exit 0
-        fi
-        echo "GLX failed too:"
-        grep -v "drirc\|pw\.conf\|PipeWire\|polkit" /tmp/kwin-glx.log | head -60
+        for try in "glx 1" "egl 1" "glx 0"; do
+            set -- $try
+            echo "trying kwin on $1, kopper off: $2"
+            if [ "$2" = 1 ]; then export LIBGL_KOPPER_DISABLE=true; else unset LIBGL_KOPPER_DISABLE; fi
+            KWIN_OPENGL_INTERFACE=$1 KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-try.log 2>&1 &
+            k=$!
+            sleep 8
+            if kill -0 $k 2>/dev/null; then
+                echo "kwin_x11 is running on $1 with the GPU (kopper off: $2)"
+                wait $k
+                exit 0
+            fi
+            echo "failed:"
+            grep -i "kwin_scene\|kwin_core\|opengl\|context\|egl\|glx" /tmp/kwin-try.log | head -12
+        done
         echo "falling back to xfwm4 with software compositing"
         command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
         LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE= xfwm4 --compositor=on --replace &
