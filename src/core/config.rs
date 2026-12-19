@@ -143,7 +143,7 @@ fn default_install() -> String {
 }
 /// Direct the desktop session to the compositor and the host PipeWire socket.
 fn default_launch() -> String {
-    format!("export PIPEWIRE_RUNTIME_DIR={PIPEWIRE_GUEST_RUNTIME_DIR} PULSE_SERVER={PULSE_GUEST_SERVER} ELECTRON_DISABLE_SANDBOX=1; [ -r /opt/localdesktop-mesa/env.sh ] && . /opt/localdesktop-mesa/env.sh; XDG_RUNTIME_DIR=/tmp WAYLAND_DISPLAY=wayland-0 /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland 2>&1")
+    format!("export PIPEWIRE_RUNTIME_DIR={PIPEWIRE_GUEST_RUNTIME_DIR} PULSE_SERVER={PULSE_GUEST_SERVER} ELECTRON_DISABLE_SANDBOX=1; [ -r /opt/localdesktop-mesa/env.sh ] && . /opt/localdesktop-mesa/env.sh; XDG_RUNTIME_DIR=/tmp WAYLAND_DISPLAY=wayland-0 /usr/lib/plasma-dbus-run-session-if-needed startplasma-wayland 2>&1 | tee /android/plasmadeck-wayland.log")
         .to_string()
 }
 
