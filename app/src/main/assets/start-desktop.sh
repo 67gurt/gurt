@@ -44,4 +44,15 @@ else
     sleep 8
 fi
 
+(
+    sleep 40
+    echo "== kwin opengl test 1 =="
+    KWIN_COMPOSE=O EGL_PLATFORM=x11 QT_LOGGING_RULES="kwin_*.debug=true;kwin_*.info=true" EGL_LOG_LEVEL=debug LIBGL_DEBUG=verbose timeout 15 kwin_x11 --replace 2>&1 | grep -v "^$" | head -60 | cut -c1-240
+    echo "== kwin opengl test 2 =="
+    KWIN_COMPOSE=O EGL_PLATFORM=x11 GALLIUM_DRIVER=llvmpipe MESA_LOADER_DRIVER_OVERRIDE=swrast QT_LOGGING_RULES="kwin_*.debug=true;kwin_*.info=true" EGL_LOG_LEVEL=debug timeout 15 kwin_x11 --replace 2>&1 | grep -v "^$" | head -40 | cut -c1-240
+    echo "== kwin opengl tests done =="
+    KWIN_COMPOSE=N kwin_x11 --replace &
+    wait
+) &
+
 exec dbus-launch --exit-with-session startplasma-x11
