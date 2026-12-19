@@ -43,6 +43,21 @@ case "$1" in
         fi
         echo "kwin_wayland failed (exit $code), starting the mobile shell on X11"
         head -5 /tmp/kwin-test.log
+        K=/usr/bin/kwin_wayland.real
+        W="--width ${size% *} --height ${size#* }"
+        try() {
+            label=$1; shift
+            echo "== kwin variant: $label =="
+            timeout 6 "$@" 2>&1 | grep -v "^$" | head -4 | cut -c1-200
+            echo "exit ${PIPESTATUS:-?}"
+        }
+        try "explicit platform" env QT_QPA_PLATFORM=wayland-org.kde.kwin.qpa $K --x11-display "$DISPLAY" $W --socket w1
+        try "virtual backend" env -u QT_QPA_PLATFORM $K --virtual --socket w2
+        try "clean environment" env -i PATH="$PATH" HOME=/root XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" DISPLAY="$DISPLAY" $K --x11-display "$DISPLAY" $W --socket w3
+        try "bind now" env -u QT_QPA_PLATFORM LD_BIND_NOW=1 $K --x11-display "$DISPLAY" $W --socket w4
+        try "no software flags" env -u QT_QPA_PLATFORM -u LIBGL_ALWAYS_SOFTWARE -u QT_QUICK_BACKEND -u KWIN_COMPOSE $K --x11-display "$DISPLAY" $W --socket w5
+        try "plugin path" env -u QT_QPA_PLATFORM QT_QPA_PLATFORM_PLUGIN_PATH=/usr/lib/aarch64-linux-gnu/qt6/plugins/platforms $K --x11-display "$DISPLAY" $W --socket w6
+        echo "== kwin variants done =="
         exec dbus-launch --exit-with-session startplasma-x11
         ;;
     *)
