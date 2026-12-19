@@ -22,7 +22,6 @@ chmod 700 "$XDG_RUNTIME_DIR"
 
 case "$1" in
     mobile)
-        export QT_QPA_PLATFORM=wayland
         export QT_QPA_PLATFORMTHEME=KDE
         export QT_QUICK_CONTROLS_STYLE=org.kde.breeze
         export QT_QUICK_CONTROLS_MOBILE=true
@@ -31,18 +30,20 @@ case "$1" in
         export PLASMA_DEFAULT_SHELL=org.kde.plasma.mobileshell
         export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg"
         export KWIN_COMPOSE=Q
-        unset XDG_SESSION_TYPE
-        echo "== kwin test =="
-        size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
-        echo "screen: $size"
-        dpkg -l 2>/dev/null | awk '/^ii/ && ($2 ~ /^libqt6(core|gui|waylandclient)/ || $2 ~ /^qt6-wayland/ || $2 ~ /^kwin-wayland/ || $2 ~ /^libkwin/) {print $2, $3}'
-        ldd -r /usr/bin/kwin_wayland.real 2>&1 | grep -iE "not found|undefined" | head -8
-        find / -xdev \( -iname "*kwinqpa*" -o -iname "*kwin*qpa*" \) 2>/dev/null | head -5
-        env -u QT_QPA_PLATFORM QT_DEBUG_PLUGINS=1 timeout 10 /usr/bin/kwin_wayland.real --x11-display "$DISPLAY" --width "${size% *}" --height "${size#* }" --socket wayland-test 2>&1 | tail -40 | cut -c1-220
-        echo "== end kwin test =="
         sleep 2
+        size=$(xdpyinfo 2>/dev/null | sed -n 's/.*dimensions: *\([0-9]*\)x\([0-9]*\) .*/\1 \2/p')
+        env -u QT_QPA_PLATFORM timeout 6 /usr/bin/kwin_wayland.real --x11-display "$DISPLAY" --width "${size% *}" --height "${size#* }" --socket wayland-test >/tmp/kwin-test.log 2>&1
+        code=$?
         QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
-        exec dbus-launch --exit-with-session startplasma-wayland --xwayland
+        if [ "$code" = 124 ]; then
+            echo "kwin_wayland works, starting Wayland session"
+            export QT_QPA_PLATFORM=wayland
+            unset XDG_SESSION_TYPE
+            exec dbus-launch --exit-with-session startplasma-wayland --xwayland
+        fi
+        echo "kwin_wayland failed (exit $code), starting the mobile shell on X11"
+        head -5 /tmp/kwin-test.log
+        exec dbus-launch --exit-with-session startplasma-x11
         ;;
     *)
         exec dbus-launch --exit-with-session startplasma-x11
