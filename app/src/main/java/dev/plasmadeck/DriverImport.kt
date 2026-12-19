@@ -45,6 +45,11 @@ object DriverImport {
 
             if (staged.isEmpty()) return "No .so files found"
             for ((n, f) in staged) if (!isArm64Elf(f)) return "$n is not an arm64 library"
+            for ((n, f) in staged) {
+                if (usesAndroidLibs(f)) {
+                    return "$n is an Android driver. Pick a zip with Linux in its name, for example A8xx-Linux"
+                }
+            }
 
             val main = staged.firstOrNull { it.first.contains("freedreno") || it.first.contains("vulkan") }
                 ?: staged.first()
@@ -61,6 +66,21 @@ object DriverImport {
         } finally {
             tmp.delete()
             staged.forEach { it.second.delete() }
+        }
+    }
+
+    private fun usesAndroidLibs(f: File): Boolean {
+        val needles = listOf("libhardware.so", "libnativewindow.so", "libsync.so").map { it.toByteArray() }
+        val bytes = f.readBytes()
+        return needles.any { n ->
+            var i = 0
+            var hit = false
+            while (i <= bytes.size - n.size && !hit) {
+                var j = 0
+                while (j < n.size && bytes[i + j] == n[j]) j++
+                if (j == n.size) hit = true else i++
+            }
+            hit
         }
     }
 

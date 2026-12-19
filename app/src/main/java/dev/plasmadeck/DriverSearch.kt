@@ -20,7 +20,7 @@ object DriverSearch {
                     val a = assets.getJSONObject(j)
                     val name = a.getString("name")
                     val lower = name.lowercase()
-                    if (!lower.endsWith(".zip") || "wayland" in lower || "test" in lower) continue
+                    if (!lower.endsWith(".zip") || "linux" !in lower || "test" in lower) continue
                     found += Candidate(name, a.getLong("size"), a.getString("browser_download_url"), score(lower, model, i))
                 }
             }
