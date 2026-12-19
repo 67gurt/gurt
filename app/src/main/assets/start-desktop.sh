@@ -110,6 +110,8 @@ if [ "$gpu" = 1 ]; then
             [ $n -ge 3 ] && break
         done
         echo "kwin_x11 did not stay up on EGL, trying GLX"
+        export QT_LOGGING_RULES="kwin_*=true;kwin_*.debug=true"
+        export LIBGL_DEBUG=verbose EGL_LOG_LEVEL=debug MESA_DEBUG=1
         KWIN_OPENGL_INTERFACE=glx KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-glx.log 2>&1 &
         k=$!
         sleep 8
@@ -119,7 +121,7 @@ if [ "$gpu" = 1 ]; then
             exit 0
         fi
         echo "GLX failed too:"
-        tail -8 /tmp/kwin-glx.log
+        grep -v "drirc\|pw\.conf\|PipeWire\|polkit" /tmp/kwin-glx.log | head -60
         echo "falling back to xfwm4 with software compositing"
         command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
         LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE= xfwm4 --compositor=on --replace &
