@@ -1,7 +1,7 @@
 export DISPLAY=:0
 export XDG_RUNTIME_DIR=/tmp/runtime-root
 export XDG_SESSION_TYPE=x11
-export KWIN_COMPOSE=Q
+export KWIN_COMPOSE=N
 export QT_QUICK_BACKEND=software
 export LIBGL_ALWAYS_SOFTWARE=1
 [ -f /opt/drivers/icd.json ] && export VK_ICD_FILENAMES=/opt/drivers/icd.json
@@ -29,12 +29,7 @@ if command -v xdpyinfo >/dev/null; then
     stable=0
     for i in $(seq 1 40); do
         now=$(screen_size)
-        w=${now%x*}
-        h=${now#*x}
         right=1
-        if [ "$1" = portrait ] && [ -n "$now" ] && [ "$w" -ge "$h" ]; then
-            right=0
-        fi
         if [ -n "$now" ] && [ "$now" = "$last" ] && [ "$right" = 1 ]; then
             stable=$((stable + 1))
         else

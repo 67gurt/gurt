@@ -15,7 +15,6 @@ import java.io.File
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -55,15 +54,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.save_logs).setOnClickListener { saver.launch("plasmadeck-logs.txt") }
         findViewById<View>(R.id.recheck).setOnClickListener { refresh() }
         main.setOnClickListener { onMain() }
-
-        val group = findViewById<MaterialButtonToggleGroup>(R.id.desktop_group)
-        group.check(if (Desktops.current(this) == "portrait") R.id.pick_portrait else R.id.pick_kde)
-        group.addOnButtonCheckedListener { _, id, checked ->
-            if (checked) {
-                Desktops.select(this, if (id == R.id.pick_portrait) "portrait" else "kde")
-                render()
-            }
-        }
 
         askBatteryExemption()
     }
