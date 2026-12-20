@@ -17,3 +17,7 @@ The script fetches proot from the Termux repository, clones Termux:X11 at a pinn
 Android 12+ kills app child processes past a limit. On Android 16 turn on "Disable child process restrictions" in Developer options.
 
 Termux:X11 is GPL-3, so this project is too.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
