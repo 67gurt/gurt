@@ -35,7 +35,7 @@ if [ "$gpu" = 1 ]; then
     export MESA_LOADER_DRIVER_OVERRIDE=zink
     export ZINK_DESCRIPTORS=lazy
     export TU_DEBUG=sysmem
-    export KWIN_COMPOSE=O
+    export KWIN_COMPOSE=O2
     command -v glxinfo >/dev/null || apt-get install -y mesa-utils >/dev/null 2>&1
     echo "== glxinfo under zink =="
     LIBGL_DEBUG=verbose MESA_DEBUG=1 timeout 40 glxinfo -B 2>&1 | head -30
@@ -111,20 +111,19 @@ if [ "$gpu" = 1 ]; then
         done
         echo "kwin_x11 did not stay up with the default setup"
         export QT_LOGGING_RULES="kwin_*=true;qt.qpa.gl=true;qt.qpa.xcb*=true;qt.glx=true;qt.opengl=true"
-        for try in "glx 1"; do
+        for try in "glx O2" "egl O2" "egl O2ES"; do
             set -- $try
-            echo "trying kwin on $1, kopper off: $2"
-            if [ "$2" = 1 ]; then export LIBGL_KOPPER_DISABLE=true; else unset LIBGL_KOPPER_DISABLE; fi
-            KWIN_OPENGL_INTERFACE=$1 KWIN_COMPOSE=O kwin_x11 --replace > /tmp/kwin-try.log 2>&1 &
+            echo "trying kwin on $1 with KWIN_COMPOSE=$2"
+            KWIN_OPENGL_INTERFACE=$1 KWIN_COMPOSE=$2 kwin_x11 --replace > /tmp/kwin-try.log 2>&1 &
             k=$!
             sleep 8
             if kill -0 $k 2>/dev/null; then
-                echo "kwin_x11 is running on $1 with the GPU (kopper off: $2)"
+                echo "kwin_x11 is running on $1 with KWIN_COMPOSE=$2"
                 wait $k
                 exit 0
             fi
             echo "failed:"
-            grep -i "qt\.\|kwin_scene\|opengl\|context\|egl\|glx\|gl " /tmp/kwin-try.log | head -40
+            grep -i "qt\.\|kwin_scene\|opengl\|context\|egl\|glx" /tmp/kwin-try.log | head -20
         done
         echo "falling back to xfwm4 with software compositing"
         command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
