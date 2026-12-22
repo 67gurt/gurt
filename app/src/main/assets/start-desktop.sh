@@ -104,7 +104,12 @@ if [ "$gpu" = 1 ]; then
         sleep 12
         n=0
         while [ $n -lt 40 ]; do
-            kwin_alive && exit 0
+            if kwin_alive; then
+                sleep 20
+                echo "== kwin compositing status =="
+                for q in qdbus6 qdbus-qt6 qdbus; do command -v $q >/dev/null && { $q org.kde.KWin /KWin supportInformation 2>&1 | grep -i -A6 "compositing\|OpenGL renderer\|^Driver" | head -40; break; }; done
+                exit 0
+            fi
             sleep 2
             n=$((n + 1))
             [ $n -ge 3 ] && break
