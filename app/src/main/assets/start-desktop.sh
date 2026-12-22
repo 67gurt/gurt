@@ -99,7 +99,7 @@ kwin_alive() {
     return 1
 }
 
-if [ "$gpu" = 1 ]; then
+if [ "$gpu" = 1 ] && [ -e /root/.pd-kwin-gl ]; then
     (
         sleep 12
         n=0
@@ -137,7 +137,7 @@ if [ "$gpu" = 1 ]; then
     ) &
 fi
 
-if [ "$gpu" != 1 ]; then
+if [ ! -e /root/.pd-kwin-gl ]; then
     command -v xfwm4 >/dev/null || apt-get install -y xfwm4 >/dev/null 2>&1
     if command -v xfwm4 >/dev/null; then
         cat > /usr/local/bin/pd-wm <<'WM'
