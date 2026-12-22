@@ -138,7 +138,7 @@ fn default_check() -> String {
 }
 
 fn default_install() -> String {
-    "stdbuf -oL pacman -Syu --needed --noconfirm --noprogressbar plasma konsole dolphin noto-fonts xorg-xwayland xdg-desktop-portal pipewire pipewire-audio pipewire-alsa wl-clipboard"
+    "sed -i 's/^#\\?ParallelDownloads.*/ParallelDownloads = 12/' /etc/pacman.conf; stdbuf -oL pacman -Syu --needed --noconfirm --noprogressbar plasma konsole dolphin noto-fonts xorg-xwayland xdg-desktop-portal pipewire pipewire-audio pipewire-alsa wl-clipboard"
         .to_string()
 }
 /// Direct the desktop session to the compositor and the host PipeWire socket.
